@@ -875,6 +875,61 @@
     showToast("Đã xóa toàn bộ dữ liệu");
   });
 
+  const importJsonBtn = document.getElementById("importJsonBtn");
+  const exportJsonBtn = document.getElementById("exportJsonBtn");
+  const importJsonInput = document.getElementById("importJsonInput");
+
+  if (exportJsonBtn) {
+    exportJsonBtn.addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify({ events: state.data.events }, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `thoikhoabieu-${todayIso}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Đã xuất ${state.data.events.length} buổi học`);
+    });
+  }
+
+  if (importJsonBtn && importJsonInput) {
+    importJsonBtn.addEventListener("click", () => {
+      importJsonInput.value = "";
+      importJsonInput.click();
+    });
+    importJsonInput.addEventListener("change", async () => {
+      const file = importJsonInput.files?.[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        const rawList = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.events) ? parsed.events : null;
+        if (!rawList) throw new Error("invalid");
+        const imported = rawList
+          .filter((ev) => ev && ev.title && ev.date && ev.start && ev.end)
+          .map((ev, i) => ({
+            id: String(ev.id || `imp-${Date.now()}-${i}`),
+            title: String(ev.title),
+            date: String(ev.date),
+            weekday: Number.isInteger(ev.weekday) ? ev.weekday : fromISODate(String(ev.date)).getDay(),
+            start: String(ev.start),
+            end: String(ev.end),
+            color: COLORS[ev.color] ? ev.color : "sky",
+            location: String(ev.location || ""),
+            repeatWeekly: Boolean(ev.repeatWeekly),
+          }));
+        if (state.data.events.length > 0 && !window.confirm(`Thay thế ${state.data.events.length} lịch cũ bằng ${imported.length} buổi mới?`)) {
+          return;
+        }
+        state.data = { events: imported };
+        saveData();
+        render();
+        showToast(`Đã nhập ${imported.length} buổi học`);
+      } catch {
+        showToast("File JSON không hợp lệ");
+      }
+    });
+  }
+
   document.querySelectorAll("[data-soon]").forEach((btn) => {
     btn.addEventListener("click", () => {
       showToast(`${btn.dataset.soon} sẽ có ở bản tiếp theo`);
