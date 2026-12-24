@@ -1,5 +1,9 @@
 (() => {
-  const STORAGE_KEY = "cyt_todo_demo_v3";
+  const STORAGE_KEY = "cyt_todo_v1";
+
+  function createEmptyData() {
+    return { coins: 0, tasksByDate: {} };
+  }
 
   const CATEGORIES = {
     work: { label: "Công việc", cls: "cat-work" },
@@ -174,10 +178,10 @@
   function loadData() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return createSeedData(todayDate);
+      if (!raw) return createEmptyData();
       const parsed = JSON.parse(raw);
       if (!parsed || typeof parsed.tasksByDate !== "object" || !parsed.tasksByDate) {
-        return createSeedData(todayDate);
+        return createEmptyData();
       }
       const cleanMap = {};
       for (const [iso, list] of Object.entries(parsed.tasksByDate)) {
@@ -194,11 +198,11 @@
         }));
       }
       return {
-        coins: Number.isFinite(parsed.coins) ? Math.max(0, Math.round(parsed.coins)) : 1250,
+        coins: Number.isFinite(parsed.coins) ? Math.max(0, Math.round(parsed.coins)) : 0,
         tasksByDate: cleanMap,
       };
     } catch {
-      return createSeedData(todayDate);
+      return createEmptyData();
     }
   }
 
@@ -643,7 +647,8 @@
   });
 
   els.resetDemoBtn.addEventListener("click", () => {
-    state.data = createSeedData(todayDate);
+    if (!window.confirm("Xóa toàn bộ danh sách việc cần làm?")) return;
+    state.data = createEmptyData();
     state.selectedDate = new Date(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate());
     state.miniMonth = new Date(todayDate.getFullYear(), todayDate.getMonth(), 1);
     state.status = "all";
@@ -660,7 +665,7 @@
     });
     saveData();
     render();
-    showToast("Đã khôi phục dữ liệu mẫu");
+    showToast("Đã xóa toàn bộ dữ liệu");
   });
 
   document.querySelectorAll("[data-soon]").forEach((btn) => {

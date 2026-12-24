@@ -1,6 +1,6 @@
 // Control Your Time — Expense Tracker Demo (pure client-side, integer VND)
 (function (root) {
-  const STORAGE_KEY = "cyt_expense_demo_v1";
+  const STORAGE_KEY = "cyt_expense_v1";
 
   const DEFAULT_EXPENSE_CATEGORIES = [
     { id: "food", label: "Ăn uống", icon: "🍜", bg: "#FDF0E8" },
@@ -184,7 +184,7 @@
       // Fall back to seed data if storage is unavailable or corrupted
     }
     return {
-      transactions: createSeedTransactions(today),
+      transactions: [],
       budgets: { ...DEFAULT_BUDGETS },
       expenseCategories: DEFAULT_EXPENSE_CATEGORIES.map((c) => ({ ...c })),
       piggyBank: 0,
@@ -952,8 +952,9 @@
     });
 
     document.getElementById("resetDemoBtn").addEventListener("click", () => {
+      if (!window.confirm("Xóa toàn bộ giao dịch, heo đất và khoản vay?")) return;
       state.data = {
-        transactions: createSeedTransactions(today),
+        transactions: [],
         budgets: { ...DEFAULT_BUDGETS },
         expenseCategories: DEFAULT_EXPENSE_CATEGORIES.map((c) => ({ ...c })),
         piggyBank: 0,
@@ -967,7 +968,7 @@
       document.getElementById("searchInput").value = "";
       saveData();
       render();
-      showToast("Đã khôi phục dữ liệu mẫu");
+      showToast("Đã xóa toàn bộ dữ liệu");
     });
 
     render();

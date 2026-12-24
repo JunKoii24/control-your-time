@@ -1,5 +1,9 @@
 (() => {
-  const STORAGE_KEY = "cyt_timetable_demo_v1";
+  const STORAGE_KEY = "cyt_timetable_v1";
+
+  function createEmptyData() {
+    return { events: [] };
+  }
   const START_HOUR = 0;
   const END_HOUR = 24;
   const HOUR_HEIGHT = 48;
@@ -281,9 +285,9 @@
   function loadData() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return createSeedData(todayDate);
+      if (!raw) return createEmptyData();
       const parsed = JSON.parse(raw);
-      if (!parsed || !Array.isArray(parsed.events)) return createSeedData(todayDate);
+      if (!parsed || !Array.isArray(parsed.events)) return createEmptyData();
       return {
         events: parsed.events.map((ev) => ({
           id: String(ev.id),
@@ -298,7 +302,7 @@
         })),
       };
     } catch {
-      return createSeedData(todayDate);
+      return createEmptyData();
     }
   }
 
@@ -862,12 +866,13 @@
   });
 
   els.resetDemoBtn.addEventListener("click", () => {
-    state.data = createSeedData(todayDate);
+    if (!window.confirm("Xóa toàn bộ lịch trên thời khóa biểu?")) return;
+    state.data = createEmptyData();
     state.selectedDate = new Date(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate());
     state.miniMonth = new Date(todayDate.getFullYear(), todayDate.getMonth(), 1);
     saveData();
     render();
-    showToast("Đã khôi phục dữ liệu mẫu");
+    showToast("Đã xóa toàn bộ dữ liệu");
   });
 
   document.querySelectorAll("[data-soon]").forEach((btn) => {
