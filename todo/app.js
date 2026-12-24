@@ -235,7 +235,6 @@
   }
 
   const els = {
-    coinTotalText: document.getElementById("coinTotalText"),
     resetDemoBtn: document.getElementById("resetDemoBtn"),
     prevDayBtn: document.getElementById("prevDayBtn"),
     nextDayBtn: document.getElementById("nextDayBtn"),
@@ -252,7 +251,6 @@
     progressPercent: document.getElementById("progressPercent"),
     progressCount: document.getElementById("progressCount"),
     progressLabel: document.getElementById("progressLabel"),
-    earnedTodayTag: document.getElementById("earnedTodayTag"),
     miniCalTitle: document.getElementById("miniCalTitle"),
     miniPrevBtn: document.getElementById("miniPrevBtn"),
     miniNextBtn: document.getElementById("miniNextBtn"),
@@ -391,9 +389,9 @@
       saveData();
       render();
       if (!wasLit && after.litAnchor) {
-        showToast(`🔥 Hoàn thành 100%! Streak ${after.count} ngày (+${res.delta} xu)`);
+        showToast(`🔥 Hoàn thành 100%! Streak ${after.count} ngày`);
       } else {
-        showToast(res.delta > 0 ? `Xong việc! +${res.delta} xu` : `Đã hoàn tác (${res.delta} xu)`);
+        showToast(res.delta > 0 ? "Đã hoàn thành việc" : "Đã bỏ đánh dấu");
       }
     });
 
@@ -426,16 +424,6 @@
     const right = document.createElement("div");
     right.className = "task-right";
 
-    const rewardPill = document.createElement("span");
-    rewardPill.className = "reward-pill";
-    const star = document.createElement("span");
-    star.className = "reward-star";
-    star.setAttribute("aria-hidden", "true");
-    star.textContent = "★";
-    const rewardText = document.createElement("span");
-    rewardText.textContent = `+${task.reward} xu`;
-    rewardPill.append(star, rewardText);
-
     const delBtn = document.createElement("button");
     delBtn.type = "button";
     delBtn.className = "task-del-btn";
@@ -448,7 +436,7 @@
       showToast("Đã xóa việc");
     });
 
-    right.append(rewardPill, delBtn);
+    right.append(delBtn);
     card.append(checkBtn, body, right);
     return card;
   }
@@ -459,7 +447,6 @@
     const dayTasks = getTasksForDate(state.data, iso);
     const summary = summarizeTasks(dayTasks);
 
-    els.coinTotalText.textContent = `${formatNumber(state.data.coins)} xu`;
     els.selectedDateLabel.textContent = `${DAY_SHORT[state.selectedDate.getDay()]}, ${formatDM(state.selectedDate)}/${state.selectedDate.getFullYear()}`;
     els.dayBadge.textContent = isToday ? "Hôm nay" : formatDM(state.selectedDate);
     els.progressLabel.textContent = isToday ? "Tiến độ hôm nay" : `Tiến độ ${formatDM(state.selectedDate)}`;
@@ -467,7 +454,6 @@
     renderProgressRing(summary.percent);
     els.progressPercent.textContent = `${summary.percent}%`;
     els.progressCount.textContent = `${summary.done} / ${summary.total} việc`;
-    els.earnedTodayTag.textContent = `+${formatNumber(summary.earned)} xu`;
 
     Object.entries(summary.counts).forEach(([key, count]) => {
       const badge = els.statusFilters.querySelector(`[data-count="${key}"]`);
