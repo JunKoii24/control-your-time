@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#FAF9F5" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Control Your Time" />
+    <title>Control Your Time — Việc cần làm</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+    <link rel="apple-touch-icon" href="./icons/icon-180.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./todo/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Điều hướng chính">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 36 36" fill="none">
+              <circle cx="18" cy="19" r="12" fill="#E8F09C" stroke="#1F2421" stroke-width="1.8" />
+              <path d="M18 12v7l4.5 2.5" stroke="#1F2421" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M23 7c3.5-1.2 6.5.2 7 3.2-3 1.4-6 .4-7-3.2Z" fill="#CFE7E2" stroke="#1F2421" stroke-width="1.6" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">Control Your Time</div>
+            <div class="brand-sub">Sổ tay cá nhân</div>
+          </div>
+        </div>
+
+        <nav class="nav-list">
+          <button type="button" class="nav-item is-active" aria-current="page">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="14" height="14" rx="4" />
+                <path d="M6.8 10.2 9 12.4l4.4-4.6" />
+              </svg>
+            </span>
+            <span>Việc cần làm</span>
+          </button>
+          <a class="nav-item" href="./expense.html">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2.8" y="5" width="14.4" height="11" rx="3" />
+                <path d="M13 10.5h4.2M6.2 5l1.4-2h5.2" />
+                <circle cx="13.5" cy="10.5" r="0.8" fill="currentColor" />
+              </svg>
+            </span>
+            <span>Chi tiêu</span>
+          </a>
+          <a class="nav-item" href="./timetable.html">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4.5" width="14" height="12.5" rx="3" />
+                <path d="M7 2.8v3M13 2.8v3M3 8.5h14M7.5 12h1.5M11 12h1.5" />
+              </svg>
+            </span>
+            <span>Thời khóa biểu</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="coin-pill" title="Xu tích lũy từ Việc cần làm">
+            <span class="coin-dot" aria-hidden="true">★</span>
+            <span id="coinTotalText">1.250 xu</span>
+          </div>
+          <button type="button" id="resetDemoBtn" class="ghost-link">Khôi phục dữ liệu mẫu</button>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="topbar-left">
+            <h1>Việc cần làm</h1>
+            <div class="day-switcher" role="group" aria-label="Chuyển ngày">
+              <button type="button" id="prevDayBtn" class="icon-btn" aria-label="Ngày trước">‹</button>
+              <span id="selectedDateLabel" class="day-label">—</span>
+              <button type="button" id="nextDayBtn" class="icon-btn" aria-label="Ngày sau">›</button>
+            </div>
+            <button type="button" id="goTodayBtn" class="secondary-btn compact-btn">Hôm nay</button>
+          </div>
+
+          <button type="button" id="openTaskModalBtn" class="primary-btn">
+            <span aria-hidden="true">+</span>
+            <span>Thêm việc</span>
+          </button>
+        </header>
+
+        <section class="todo-grid">
+          <div class="todo-main">
+            <div class="section-heading-row">
+              <div class="heading-left">
+                <h2 class="section-heading">Danh mục cần làm</h2>
+                <span id="dayBadge" class="day-context-tag">Hôm nay</span>
+              </div>
+              <input
+                type="search"
+                id="searchInput"
+                class="search-input"
+                placeholder="Tìm nhanh..."
+                aria-label="Tìm kiếm việc cần làm"
+              />
+            </div>
+
+            <div class="toolbar-row">
+              <div class="category-chips" id="categoryFilters" role="group" aria-label="Lọc theo danh mục">
+                <button type="button" class="chip-btn is-active" data-cat="all">Tất cả mục</button>
+                <button type="button" class="chip-btn" data-cat="work">Công việc</button>
+                <button type="button" class="chip-btn" data-cat="study">Học tập</button>
+                <button type="button" class="chip-btn" data-cat="personal">Cá nhân</button>
+              </div>
+
+              <div class="status-pills" id="statusFilters" role="tablist" aria-label="Lọc theo trạng thái">
+                <button type="button" class="status-pill is-active" data-status="all" role="tab" aria-selected="true">
+                  <span>Tất cả</span>
+                  <span class="pill-count" data-count="all">0</span>
+                </button>
+                <button type="button" class="status-pill" data-status="todo" role="tab" aria-selected="false">
+                  <span>Chưa xong</span>
+                  <span class="pill-count" data-count="todo">0</span>
+                </button>
+                <button type="button" class="status-pill" data-status="done" role="tab" aria-selected="false">
+                  <span>Đã xong</span>
+                  <span class="pill-count" data-count="done">0</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="taskList" class="task-list" aria-live="polite"></div>
+          </div>
+
+          <aside class="todo-side">
+            <div class="clip-card-wrap">
+              <div class="binder-clip" aria-hidden="true">
+                <svg viewBox="0 0 56 36" fill="none">
+                  <path d="M20 14V7a8 8 0 0 1 16 0v7" stroke="#1F2421" stroke-width="2" stroke-linecap="round" />
+                  <path d="M13 15h30l4 17H9l4-17Z" fill="#CFE7E2" stroke="#1F2421" stroke-width="1.8" stroke-linejoin="round" />
+                  <path d="M16 25h24" stroke="#1F2421" stroke-width="1.5" stroke-linecap="round" />
+                </svg>
+              </div>
+
+              <article class="ink-card progress-card">
+                <div class="progress-ring-wrap">
+                  <svg id="progressRingSvg" class="progress-ring-svg" viewBox="0 0 200 200" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#9ED8C8" />
+                        <stop offset="55%" stop-color="#DDE97A" />
+                        <stop offset="100%" stop-color="#69C48A" />
+                      </linearGradient>
+                    </defs>
+                    <circle cx="100" cy="100" r="82" fill="none" stroke="#1F2421" stroke-width="1.2" stroke-dasharray="3 5" opacity="0.22" />
+                    <circle cx="100" cy="100" r="68" fill="#FAF9F5" stroke="#ECE8DC" stroke-width="18" />
+                    <circle
+                      id="ringProgressArc"
+                      cx="100"
+                      cy="100"
+                      r="68"
+                      fill="none"
+                      stroke="url(#ringGrad)"
+                      stroke-width="18"
+                      stroke-linecap="round"
+                      transform="rotate(-90 100 100)"
+                    />
+                    <circle id="ringEndDot" cx="100" cy="32" r="5" fill="#1F2421" stroke="#FFF" stroke-width="2" opacity="0" />
+                  </svg>
+                  <div class="progress-ring-center">
+                    <span id="progressPercent" class="progress-percent">0%</span>
+                    <span id="progressCount" class="progress-count">0 / 0 việc</span>
+                  </div>
+                </div>
+                <div class="progress-meta">
+                  <span id="progressLabel" class="progress-label">Tiến độ hôm nay</span>
+                  <span id="earnedTodayTag" class="pill-tag">+0 xu</span>
+                </div>
+              </article>
+            </div>
+
+            <article class="ink-card mini-cal-card">
+              <div class="mini-cal-head">
+                <h2 id="miniCalTitle">Tháng 12, 2026</h2>
+                <div class="mini-cal-nav">
+                  <button type="button" id="miniPrevBtn" class="icon-btn" aria-label="Tháng trước">‹</button>
+                  <button type="button" id="miniNextBtn" class="icon-btn" aria-label="Tháng sau">›</button>
+                </div>
+              </div>
+              <div class="mini-weekdays" aria-hidden="true">
+                <span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span>
+              </div>
+              <div id="miniCalGrid" class="mini-grid"></div>
+              <div class="mini-legend">
+                <span><i class="leg-dot leg-done"></i>Xong 100%</span>
+                <span><i class="leg-dot leg-has"></i>Có việc</span>
+              </div>
+            </article>
+
+            <article id="streakCard" class="ink-card streak-card">
+              <div class="streak-top">
+                <div class="streak-flame-wrap" aria-hidden="true">
+                  <svg class="streak-flame-svg" viewBox="0 0 48 48" fill="none">
+                    <path
+                      class="flame-outer"
+                      d="M25.5 5.5C26 13 18.5 16.5 17 23c-.8 3.6 1 6.5 3.5 8-2.8-1-5.2-3.7-5.5-7.4C11.5 26.8 10 31.2 11.2 35.6c1.5 5.2 6.8 8.4 13.1 8.4 7.7 0 13.7-5.5 13.7-13.4 0-6.7-4.5-12.1-6.7-15.6-.8 3-2.7 4.7-4.6 5.2 2.4-4.7 2.2-10.3-1.2-14.7Z"
+                      stroke="#1F2421"
+                      stroke-width="2"
+                      stroke-linejoin="round"
+                    />
+                    <path
+                      class="flame-inner"
+                      d="M24 23.5c-2.8 2.8-4.5 5.5-4.5 8.5 0 3.2 2.1 5.5 4.8 5.5s4.7-2.2 4.7-5.2c0-3.2-1.9-5.8-5-8.8Z"
+                    />
+                  </svg>
+                </div>
+
+                <div class="streak-info">
+                  <div class="streak-title-row">
+                    <span class="streak-label">Chuỗi ngày (Streak)</span>
+                    <span id="streakStatusBadge" class="streak-badge">Chờ thắp lửa</span>
+                  </div>
+                  <div id="streakCountText" class="streak-count">0 ngày</div>
+                </div>
+              </div>
+
+              <div id="streakDots" class="streak-dots" aria-label="Chuỗi 7 ngày gần nhất"></div>
+              <p id="streakHint" class="streak-hint">Hoàn thành 100% việc hôm nay để thắp lửa giữ chuỗi.</p>
+            </article>
+          </aside>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="taskDialog" class="modal-dialog" aria-labelledby="taskDialogTitle">
+      <form id="taskForm" class="modal-form">
+        <div class="modal-head">
+          <h2 id="taskDialogTitle">Thêm việc mới</h2>
+          <button type="button" id="closeTaskDialogBtn" class="icon-btn" aria-label="Đóng">✕</button>
+        </div>
+
+        <input type="hidden" id="taskIdInput" />
+
+        <label class="field">
+          <span>Tên công việc</span>
+          <input type="text" id="taskTitleInput" maxlength="120" placeholder="VD: Hoàn thiện slide báo cáo quý" required />
+        </label>
+
+        <label class="field">
+          <span>Danh mục</span>
+          <select id="taskCategoryInput">
+            <option value="work">Công việc</option>
+            <option value="study">Học tập</option>
+            <option value="personal">Cá nhân</option>
+          </select>
+        </label>
+
+        <div class="field">
+          <span>Độ ưu tiên & thưởng xu</span>
+          <div class="priority-group">
+            <label class="priority-opt">
+              <input type="radio" name="priority" value="low" />
+              <span>Thấp (+5 xu)</span>
+            </label>
+            <label class="priority-opt">
+              <input type="radio" name="priority" value="medium" checked />
+              <span>Vừa (+10 xu)</span>
+            </label>
+            <label class="priority-opt">
+              <input type="radio" name="priority" value="high" />
+              <span>Cao (+20 xu)</span>
+            </label>
+          </div>
+        </div>
+
+        <label class="field">
+          <span>Ghi chú (không bắt buộc)</span>
+          <input type="text" id="taskNoteInput" maxlength="160" placeholder="VD: Làm trước 17:00" />
+        </label>
+
+        <div class="modal-actions">
+          <button type="button" id="deleteTaskInModalBtn" class="danger-btn" hidden>Xóa việc</button>
+          <div class="modal-actions-right">
+            <button type="button" id="cancelTaskBtn" class="secondary-btn">Hủy</button>
+            <button type="submit" class="primary-btn">Lưu việc</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <script src="./todo/app.js"></script>
+    <script src="./pwa.js"></script>
+  </body>
+</html>

@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#FAF9F5" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Control Your Time" />
+    <title>Control Your Time — Quản lý chi tiêu</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+    <link rel="apple-touch-icon" href="./icons/icon-180.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./expense/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Điều hướng chính">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 36 36" fill="none">
+              <circle cx="18" cy="19" r="12" fill="#E8F09C" stroke="#1F2421" stroke-width="1.8" />
+              <path d="M18 12v7l4.5 2.5" stroke="#1F2421" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M23 7c3.5-1.2 6.5.2 7 3.2-3 1.4-6 .4-7-3.2Z" fill="#CFE7E2" stroke="#1F2421" stroke-width="1.6" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">Control Your Time</div>
+            <div class="brand-sub">Sổ tay cá nhân</div>
+          </div>
+        </div>
+
+        <nav class="nav-list">
+          <a class="nav-item" href="./index.html">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="14" height="14" rx="4" />
+                <path d="M6.8 10.2 9 12.4l4.4-4.6" />
+              </svg>
+            </span>
+            <span>Việc cần làm</span>
+          </a>
+          <button type="button" class="nav-item is-active" aria-current="page">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2.8" y="5" width="14.4" height="11" rx="3" />
+                <path d="M13 10.5h4.2M6.2 5l1.4-2h5.2" />
+                <circle cx="13.5" cy="10.5" r="0.8" fill="currentColor" />
+              </svg>
+            </span>
+            <span>Chi tiêu</span>
+          </button>
+          <a class="nav-item" href="./timetable.html">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4.5" width="14" height="12.5" rx="3" />
+                <path d="M7 2.8v3M13 2.8v3M3 8.5h14M7.5 12h1.5M11 12h1.5" />
+              </svg>
+            </span>
+            <span>Thời khóa biểu</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="coin-pill" title="Xu tích lũy từ Việc cần làm">
+            <span class="coin-dot" aria-hidden="true">★</span>
+            <span>1.250 xu</span>
+          </div>
+          <button type="button" id="resetDemoBtn" class="ghost-link">Khôi phục dữ liệu mẫu</button>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="topbar-left">
+            <h1>Quản lý chi tiêu</h1>
+            <div class="month-switcher" role="group" aria-label="Chọn tháng">
+              <button type="button" id="prevMonthBtn" class="icon-btn" aria-label="Tháng trước">‹</button>
+              <span id="monthLabel" class="month-label">Tháng 12, 2026</span>
+              <button type="button" id="nextMonthBtn" class="icon-btn" aria-label="Tháng sau">›</button>
+            </div>
+          </div>
+
+          <button type="button" id="openAddModalBtn" class="primary-btn">
+            <span aria-hidden="true">+</span>
+            <span>Thêm giao dịch</span>
+          </button>
+        </header>
+
+        <section class="overview-ring-section" aria-label="Biểu đồ số tiền còn lại">
+          <article class="ink-card ring-card">
+            <div class="ring-visual">
+              <svg id="remainingRingSvg" class="ring-svg" viewBox="0 0 180 180" aria-hidden="true"></svg>
+              <div class="ring-center">
+                <span id="ringPercent" class="ring-percent">0%</span>
+                <span class="ring-caption">Còn lại</span>
+              </div>
+            </div>
+
+            <div class="ring-info">
+              <div class="ring-head">
+                <h2>Số tiền còn lại trong tháng</h2>
+                <span id="ringStatusTag" class="pill-tag">Chưa có thu nhập</span>
+              </div>
+              <div id="ringAmount" class="ring-amount">0 ₫</div>
+              <p id="ringSubtext" class="card-sub">Tỷ lệ tiền còn lại so với tổng thu nhập tháng này</p>
+
+              <div class="ring-legend">
+                <div class="legend-item">
+                  <span class="legend-dot dot-remain"></span>
+                  <span>Còn lại</span>
+                  <strong id="legendRemain">0 ₫</strong>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-dot dot-expense"></span>
+                  <span>Đã chi</span>
+                  <strong id="legendExpense">0 ₫</strong>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-dot dot-piggy"></span>
+                  <span>Trong heo đất</span>
+                  <strong id="legendPiggy">0 ₫</strong>
+                </div>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <section class="summary-grid" aria-label="Tổng quan tài chính tháng">
+          <article class="ink-card stat-card stat-income">
+            <div class="stat-label">Thu nhập</div>
+            <div id="incomeValue" class="stat-value">0 ₫</div>
+            <div id="incomeMeta" class="stat-meta">0 khoản thu</div>
+          </article>
+
+          <article class="ink-card stat-card stat-expense">
+            <div class="stat-label">Đã chi</div>
+            <div id="expenseValue" class="stat-value">0 ₫</div>
+            <div id="expenseMeta" class="stat-meta">0 khoản chi</div>
+          </article>
+
+          <article class="ink-card stat-card stat-balance">
+            <div class="stat-top-row">
+              <div class="stat-label">Còn lại</div>
+              <button type="button" id="sendToPiggyBtn" class="piggy-send-btn" title="Chuyển toàn bộ tiền còn lại vào Heo đất">
+                🐷 Gửi lợn
+              </button>
+            </div>
+            <div id="balanceValue" class="stat-value">0 ₫</div>
+            <div id="balanceMeta" class="stat-meta">Tiết kiệm 0%</div>
+          </article>
+        </section>
+
+        <section class="content-grid">
+          <div class="left-stack">
+            <article class="ink-card chart-card">
+              <div class="card-head">
+                <div>
+                  <h2>So sánh chi tiêu theo tháng</h2>
+                  <p class="card-sub" id="monthlyRangeLabel">6 tháng gần nhất — bấm cột để chuyển tháng</p>
+                </div>
+                <div class="card-head-actions">
+                  <span class="pill-tag warning-tag" id="capAlertTag" hidden>⚠ Vượt trần</span>
+                  <div class="pill-tag" id="monthlyCompareTag">So với tháng trước: 0%</div>
+                </div>
+              </div>
+
+              <div class="cap-bar-row">
+                <label class="cap-field" for="spendingCapInput">
+                  <span>Trần chi tiêu / tháng:</span>
+                  <input
+                    type="number"
+                    id="spendingCapInput"
+                    class="cap-input"
+                    min="100000"
+                    step="100000"
+                    inputmode="numeric"
+                  />
+                  <span class="cap-unit">₫</span>
+                </label>
+                <span class="cap-ratio-label" id="capRatioLabel">0% trần</span>
+              </div>
+
+              <div class="solid-chart-wrap">
+                <div class="dash-chart-scale">
+                  <span id="chartMaxLabel">0 ₫</span>
+                  <span>0 ₫</span>
+                </div>
+                <div class="solid-chart-stage">
+                  <div id="capLine" class="cap-line" aria-hidden="true">
+                    <span id="capLineLabel" class="cap-line-label">Trần</span>
+                  </div>
+                  <div id="monthlyChart" class="dash-chart solid-chart" role="list" aria-label="Biểu đồ so sánh chi tiêu 6 tháng"></div>
+                </div>
+              </div>
+            </article>
+
+            <div class="pin-connector" aria-hidden="true">
+              <span class="pin-stem"></span>
+              <span class="pin-stem"></span>
+            </div>
+
+            <article class="ink-card budget-card">
+              <div class="card-head">
+                <div>
+                  <h2>Ngân sách theo danh mục</h2>
+                  <p class="card-sub">Bấm vào mục để sửa tên, icon hoặc hạn mức</p>
+                </div>
+                <div class="card-head-actions">
+                  <span class="pill-tag" id="budgetTotalTag">0% ngân sách</span>
+                  <button type="button" id="addCategoryBtn" class="ghost-pill-btn">+ Thêm mục</button>
+                </div>
+              </div>
+
+              <div id="budgetList" class="budget-list"></div>
+            </article>
+          </div>
+
+          <div class="right-stack">
+            <article class="ink-card tx-card">
+              <div class="card-head">
+                <div>
+                  <h2>Giao dịch gần đây</h2>
+                  <p class="card-sub" id="txCountLabel">0 giao dịch</p>
+                </div>
+                <div class="filter-pills" role="tablist" aria-label="Lọc loại giao dịch">
+                  <button type="button" class="filter-pill is-active" data-filter="all" role="tab" aria-selected="true">Tất cả</button>
+                  <button type="button" class="filter-pill" data-filter="expense" role="tab" aria-selected="false">Chi</button>
+                  <button type="button" class="filter-pill" data-filter="income" role="tab" aria-selected="false">Thu</button>
+                </div>
+              </div>
+
+              <div class="search-row">
+                <input
+                  type="search"
+                  id="searchInput"
+                  class="search-input"
+                  placeholder="Tìm theo ghi chú hoặc danh mục..."
+                  aria-label="Tìm giao dịch"
+                />
+              </div>
+
+              <ul id="txList" class="tx-list"></ul>
+            </article>
+
+            <div class="pin-connector" aria-hidden="true">
+              <span class="pin-stem"></span>
+              <span class="pin-stem"></span>
+            </div>
+
+            <article class="ink-card piggy-card" aria-label="Heo đất tiết kiệm">
+              <div class="card-head">
+                <div class="piggy-title-wrap">
+                  <span class="piggy-avatar" aria-hidden="true">🐷</span>
+                  <div>
+                    <h2>Heo đất</h2>
+                    <p class="card-sub" id="piggyMeta">Tiền tiết kiệm tích lũy</p>
+                  </div>
+                </div>
+                <button type="button" id="withdrawPiggyBtn" class="ghost-pill-btn">Rút về</button>
+              </div>
+
+              <div class="piggy-balance-box">
+                <div class="piggy-balance-label">Tổng tiền trong heo</div>
+                <div id="piggyTotalValue" class="piggy-balance-value">0 ₫</div>
+              </div>
+
+              <ul id="piggyHistoryList" class="piggy-history"></ul>
+            </article>
+
+            <div class="pin-connector" aria-hidden="true">
+              <span class="pin-stem"></span>
+              <span class="pin-stem"></span>
+            </div>
+
+            <article class="ink-card loan-card" aria-label="Theo dõi khoản vay độc lập">
+              <div class="card-head">
+                <div class="piggy-title-wrap">
+                  <span class="loan-avatar" aria-hidden="true">🧾</span>
+                  <div>
+                    <h2>Khoản vay</h2>
+                    <p class="card-sub">Theo dõi riêng — không cộng thu/chi</p>
+                  </div>
+                </div>
+                <div class="card-head-actions">
+                  <span class="pill-tag" id="loanTotalTag">Tổng: 0 ₫</span>
+                  <button type="button" id="openLoanModalBtn" class="ghost-pill-btn">+ Thêm khoản vay</button>
+                </div>
+              </div>
+
+              <ul id="loanList" class="loan-list"></ul>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="txDialog" class="ink-dialog" aria-labelledby="txDialogTitle">
+      <form id="txForm" method="dialog" class="dialog-form">
+        <div class="dialog-head">
+          <h3 id="txDialogTitle">Thêm giao dịch mới</h3>
+          <button type="button" class="icon-btn" data-close-dialog="txDialog" aria-label="Đóng">✕</button>
+        </div>
+
+        <div class="type-toggle" role="radiogroup" aria-label="Loại giao dịch">
+          <label class="type-option">
+            <input type="radio" name="type" value="expense" checked />
+            <span>Chi tiêu</span>
+          </label>
+          <label class="type-option">
+            <input type="radio" name="type" value="income" />
+            <span>Thu nhập</span>
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Số tiền (VND)</span>
+          <input
+            type="number"
+            name="amount"
+            id="txAmount"
+            min="1000"
+            step="1000"
+            required
+            inputmode="numeric"
+            placeholder="Ví dụ: 45000"
+            autofocus
+          />
+        </label>
+
+        <div class="field-row">
+          <label class="field">
+            <span>Danh mục</span>
+            <select name="category" id="txCategory" required></select>
+          </label>
+
+          <label class="field">
+            <span>Ngày</span>
+            <input type="date" name="date" id="txDate" required />
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Ghi chú</span>
+          <input
+            type="text"
+            name="note"
+            id="txNote"
+            maxlength="60"
+            required
+            placeholder="Ví dụ: Cà phê sáng, Tiền nhà..."
+          />
+        </label>
+
+        <div class="dialog-actions">
+          <button type="button" class="secondary-btn" data-close-dialog="txDialog">Hủy</button>
+          <button type="submit" class="primary-btn">Lưu giao dịch</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="budgetDialog" class="ink-dialog" aria-labelledby="budgetDialogTitle">
+      <form id="budgetForm" method="dialog" class="dialog-form">
+        <div class="dialog-head">
+          <h3 id="budgetDialogTitle">Chỉnh danh mục ngân sách</h3>
+          <button type="button" class="icon-btn" data-close-dialog="budgetDialog" aria-label="Đóng">✕</button>
+        </div>
+
+        <div class="field-row field-row-icon">
+          <label class="field">
+            <span>Icon</span>
+            <input type="text" name="icon" id="budgetIconInput" maxlength="4" required value="📌" />
+          </label>
+
+          <label class="field">
+            <span>Tên danh mục</span>
+            <input
+              type="text"
+              name="label"
+              id="budgetLabelInput"
+              maxlength="24"
+              required
+              placeholder="Ví dụ: Học tập, Thú cưng..."
+            />
+          </label>
+        </div>
+
+        <div class="emoji-picker" id="emojiPicker" aria-label="Chọn nhanh icon"></div>
+
+        <label class="field">
+          <span>Hạn mức tháng (VND)</span>
+          <input
+            type="number"
+            name="limit"
+            id="budgetLimitInput"
+            min="50000"
+            step="50000"
+            required
+            inputmode="numeric"
+          />
+        </label>
+
+        <div class="dialog-actions dialog-actions-spread">
+          <button type="button" id="deleteCategoryBtn" class="danger-link-btn">Xóa danh mục</button>
+          <div class="dialog-actions-right">
+            <button type="button" class="secondary-btn" data-close-dialog="budgetDialog">Hủy</button>
+            <button type="submit" class="primary-btn" id="budgetSubmitBtn">Lưu</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="loanDialog" class="ink-dialog" aria-labelledby="loanDialogTitle">
+      <form id="loanForm" method="dialog" class="dialog-form">
+        <div class="dialog-head">
+          <h3 id="loanDialogTitle">Thêm khoản vay</h3>
+          <button type="button" class="icon-btn" data-close-dialog="loanDialog" aria-label="Đóng">✕</button>
+        </div>
+
+        <label class="field">
+          <span>Tên khoản vay / người cho vay</span>
+          <input
+            type="text"
+            id="loanNameInput"
+            maxlength="40"
+            required
+            placeholder="Ví dụ: Vay mua laptop, Mượn Minh..."
+            autofocus
+          />
+        </label>
+
+        <div class="field-row">
+          <label class="field">
+            <span>Số tiền (VND)</span>
+            <input
+              type="number"
+              id="loanAmountInput"
+              min="1000"
+              step="1000"
+              required
+              inputmode="numeric"
+              placeholder="Ví dụ: 500000"
+            />
+          </label>
+
+          <label class="field">
+            <span>Ngày đến hạn</span>
+            <input type="date" id="loanDueInput" required />
+          </label>
+        </div>
+
+        <div class="dialog-actions">
+          <button type="button" class="secondary-btn" data-close-dialog="loanDialog">Hủy</button>
+          <button type="submit" class="primary-btn">Lưu khoản vay</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script src="./expense/app.js"></script>
+    <script src="./pwa.js"></script>
+  </body>
+</html>

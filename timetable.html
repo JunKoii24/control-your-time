@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#FAF9F5" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Control Your Time" />
+    <title>Control Your Time — Thời khóa biểu</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+    <link rel="apple-touch-icon" href="./icons/icon-180.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./timetable/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Điều hướng chính">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 36 36" fill="none">
+              <circle cx="18" cy="19" r="12" fill="#E8F09C" stroke="#1F2421" stroke-width="1.8" />
+              <path d="M18 12v7l4.5 2.5" stroke="#1F2421" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M23 7c3.5-1.2 6.5.2 7 3.2-3 1.4-6 .4-7-3.2Z" fill="#CFE7E2" stroke="#1F2421" stroke-width="1.6" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">Control Your Time</div>
+            <div class="brand-sub">Sổ tay cá nhân</div>
+          </div>
+        </div>
+
+        <nav class="nav-list">
+          <a class="nav-item" href="./index.html">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="14" height="14" rx="4" />
+                <path d="M6.8 10.2 9 12.4l4.4-4.6" />
+              </svg>
+            </span>
+            <span>Việc cần làm</span>
+          </a>
+          <a class="nav-item" href="./expense.html">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2.8" y="5" width="14.4" height="11" rx="3" />
+                <path d="M13 10.5h4.2M6.2 5l1.4-2h5.2" />
+                <circle cx="13.5" cy="10.5" r="0.8" fill="currentColor" />
+              </svg>
+            </span>
+            <span>Chi tiêu</span>
+          </a>
+          <button type="button" class="nav-item is-active" aria-current="page">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4.5" width="14" height="12.5" rx="3" />
+                <path d="M7 2.8v3M13 2.8v3M3 8.5h14M7.5 12h1.5M11 12h1.5" />
+              </svg>
+            </span>
+            <span>Thời khóa biểu</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <button type="button" id="resetDemoBtn" class="ghost-link">Khôi phục dữ liệu mẫu</button>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="topbar-left">
+            <h1>Thời khóa biểu</h1>
+            <div class="range-switcher-wrap">
+              <div class="range-switcher" role="group" aria-label="Điều hướng tuần hoặc ngày">
+                <button type="button" id="prevRangeBtn" class="icon-btn" aria-label="Trước">‹</button>
+                <button
+                  type="button"
+                  id="rangeLabelBtn"
+                  class="range-label-btn"
+                  aria-expanded="false"
+                  aria-haspopup="dialog"
+                  aria-controls="miniCalPopover"
+                  title="Bấm để mở lịch tháng"
+                >
+                  <span id="rangeLabel">—</span>
+                  <span class="range-caret" aria-hidden="true">▾</span>
+                </button>
+                <button type="button" id="nextRangeBtn" class="icon-btn" aria-label="Sau">›</button>
+              </div>
+
+              <div id="miniCalPopover" class="ink-card mini-cal-popover" role="dialog" aria-label="Chọn ngày trên lịch" hidden>
+                <div class="mini-cal-head">
+                  <h2 id="miniCalTitle">Tháng 12, 2026</h2>
+                  <div class="mini-cal-nav">
+                    <button type="button" id="miniPrevBtn" class="icon-btn" aria-label="Tháng trước">‹</button>
+                    <button type="button" id="miniNextBtn" class="icon-btn" aria-label="Tháng sau">›</button>
+                  </div>
+                </div>
+                <div class="mini-weekdays" aria-hidden="true">
+                  <span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span>
+                </div>
+                <div id="miniCalGrid" class="mini-grid"></div>
+              </div>
+            </div>
+            <button type="button" id="goTodayBtn" class="secondary-btn compact-btn">Hôm nay</button>
+          </div>
+
+          <div class="topbar-right">
+            <div class="view-toggle" id="viewToggle" role="tablist" aria-label="Chế độ xem">
+              <button type="button" class="toggle-btn is-active" data-view="week" role="tab" aria-selected="true">Tuần</button>
+              <button type="button" class="toggle-btn" data-view="day" role="tab" aria-selected="false">Ngày</button>
+            </div>
+            <button type="button" id="openAddModalBtn" class="primary-btn">
+              <span aria-hidden="true">+</span>
+              <span>Thêm lịch</span>
+            </button>
+          </div>
+        </header>
+
+        <section class="schedule-layout">
+          <article class="ink-card timetable-card">
+            <div id="timetableHeader" class="tt-header"></div>
+            <div class="tt-scroll" id="timetableScroll">
+              <div id="timetableBody" class="tt-body"></div>
+            </div>
+          </article>
+
+          <aside class="side-stack">
+            <article class="ink-card upnext-card">
+              <div class="upnext-head">
+                <h2>Sắp diễn ra</h2>
+                <span id="upNextDateTag" class="pill-tag">Hôm nay</span>
+              </div>
+              <div id="upNextList" class="upnext-list"></div>
+
+              <div class="plant-doodle" aria-hidden="true">
+                <svg viewBox="0 0 64 72" fill="none">
+                  <path d="M32 46V26" stroke="#1F2421" stroke-width="1.8" stroke-linecap="round" />
+                  <path d="M32 34c-8-1-14-6-14-14 8 0 14 5 14 14Z" fill="#CFE7E2" stroke="#1F2421" stroke-width="1.6" stroke-linejoin="round" />
+                  <path d="M32 28c7-3 13-9 12-17-8 1-13 7-12 17Z" fill="#E8F09C" stroke="#1F2421" stroke-width="1.6" stroke-linejoin="round" />
+                  <path d="M32 40c6-1 11-5 12-11-6 0-11 4-12 11Z" fill="#CFE7E2" stroke="#1F2421" stroke-width="1.6" stroke-linejoin="round" />
+                  <rect x="19" y="45" width="26" height="6" rx="2.5" fill="#FBE4D8" stroke="#1F2421" stroke-width="1.6" />
+                  <path d="M22 51h20l-3 16H25l-3-16Z" fill="#F3C7AE" stroke="#1F2421" stroke-width="1.6" stroke-linejoin="round" />
+                </svg>
+              </div>
+            </article>
+          </aside>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="eventDialog" class="modal-dialog" aria-labelledby="eventDialogTitle">
+      <form id="eventForm" class="modal-form">
+        <div class="modal-head">
+          <h2 id="eventDialogTitle">Thêm lịch mới</h2>
+          <button type="button" id="closeDialogBtn" class="icon-btn" aria-label="Đóng">✕</button>
+        </div>
+
+        <input type="hidden" id="eventIdInput" />
+
+        <label class="field">
+          <span>Tên môn học / sự kiện</span>
+          <input type="text" id="eventTitleInput" maxlength="100" placeholder="VD: Học Thiết kế UI" required />
+        </label>
+
+        <div class="field-row">
+          <label class="field">
+            <span>Ngày</span>
+            <input type="date" id="eventDateInput" required />
+          </label>
+
+          <label class="field">
+            <span>Nhóm màu</span>
+            <select id="eventColorInput">
+              <option value="sky">Học tập (Xanh dương)</option>
+              <option value="mint">Làm việc sâu (Bạc hà)</option>
+              <option value="lime">Họp / Nhóm (Vàng chanh)</option>
+              <option value="peach">Cá nhân / Tập luyện (Cam đào)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="field-row">
+          <label class="field">
+            <span>Bắt đầu</span>
+            <input type="time" id="eventStartInput" min="00:00" max="23:45" step="900" required />
+          </label>
+
+          <label class="field">
+            <span>Kết thúc</span>
+            <input type="time" id="eventEndInput" min="00:15" max="23:59" step="900" required />
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Địa điểm / Ghi chú</span>
+          <input type="text" id="eventLocationInput" maxlength="100" placeholder="VD: Phòng 302 hoặc Bàn học" />
+        </label>
+
+        <label class="checkbox-field">
+          <input type="checkbox" id="eventRepeatInput" />
+          <span>Lặp lại hàng tuần theo thứ này</span>
+        </label>
+
+        <p id="formErrorText" class="form-error" hidden></p>
+
+        <div class="modal-actions">
+          <button type="button" id="deleteEventBtn" class="danger-btn" hidden>Xóa lịch</button>
+          <div class="modal-actions-right">
+            <button type="button" id="cancelDialogBtn" class="secondary-btn">Hủy</button>
+            <button type="submit" class="primary-btn">Lưu lịch</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <script src="./timetable/app.js"></script>
+    <script src="./pwa.js"></script>
+  </body>
+</html>
