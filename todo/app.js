@@ -2,7 +2,7 @@
   const STORAGE_KEY = "cyt_todo_v1";
 
   function createEmptyData() {
-    return { coins: 0, tasksByDate: {} };
+    return { coins: 0, tasksByDate: {}, dailyTasks: [] };
   }
 
   const CATEGORIES = {
@@ -76,7 +76,23 @@
   }
 
   function getTasksForDate(data, dateIso) {
-    return Array.isArray(data.tasksByDate[dateIso]) ? data.tasksByDate[dateIso] : [];
+    const normal = Array.isArray(data.tasksByDate?.[dateIso]) ? data.tasksByDate[dateIso] : [];
+    const daily = Array.isArray(data.dailyTasks)
+      ? data.dailyTasks
+          .filter((dt) => !dt.startDate || dateIso >= dt.startDate)
+          .map((dt) => ({
+            id: dt.id,
+            title: dt.title,
+            category: dt.category,
+            priority: dt.priority,
+            reward: dt.reward,
+            done: Boolean(dt.doneDates && dt.doneDates[dateIso]),
+            note: dt.note || "",
+            createdAt: dt.createdAt,
+            repeatDaily: true,
+          }))
+      : [];
+    return [...normal, ...daily];
   }
 
   function isDateComplete(data, dateIso) {
@@ -149,13 +165,35 @@
   }
 
   function toggleTaskState(data, dateIso, taskId) {
-    const list = getTasksForDate(data, dateIso);
+    if (Array.isArray(data.dailyTasks)) {
+      const dt = data.dailyTasks.find((t) => t.id === taskId);
+      if (dt) {
+        if (!dt.doneDates || typeof dt.doneDates !== "object") dt.doneDates = {};
+        const nextDone = !dt.doneDates[dateIso];
+        if (nextDone) dt.doneDates[dateIso] = true;
+        else delete dt.doneDates[dateIso];
+        const delta = nextDone ? dt.reward : -dt.reward;
+        data.coins = Math.max(0, data.coins + delta);
+        return { task: { ...dt, done: nextDone, repeatDaily: true }, delta };
+      }
+    }
+    const list = Array.isArray(data.tasksByDate?.[dateIso]) ? data.tasksByDate[dateIso] : [];
     const task = list.find((t) => t.id === taskId);
     if (!task) return null;
     task.done = !task.done;
     const delta = task.done ? task.reward : -task.reward;
     data.coins = Math.max(0, data.coins + delta);
     return { task, delta };
+  }
+
+  function deleteTask(data, dateIso, taskId) {
+    if (Array.isArray(data.dailyTasks) && data.dailyTasks.some((t) => t.id === taskId)) {
+      data.dailyTasks = data.dailyTasks.filter((t) => t.id !== taskId);
+      return;
+    }
+    if (Array.isArray(data.tasksByDate?.[dateIso])) {
+      data.tasksByDate[dateIso] = data.tasksByDate[dateIso].filter((t) => t.id !== taskId);
+    }
   }
 
   if (typeof module !== "undefined" && module.exports) {
@@ -197,9 +235,23 @@
           createdAt: Number(t.createdAt) || Date.now(),
         }));
       }
+      const cleanDaily = Array.isArray(parsed.dailyTasks)
+        ? parsed.dailyTasks.map((t) => ({
+            id: String(t.id),
+            title: String(t.title || ""),
+            category: CATEGORIES[t.category] ? t.category : "personal",
+            priority: PRIORITY_REWARDS[t.priority] ? t.priority : "medium",
+            reward: Number.isFinite(t.reward) ? t.reward : getReward(t.priority),
+            startDate: typeof t.startDate === "string" ? t.startDate : todayIso,
+            doneDates: t.doneDates && typeof t.doneDates === "object" ? { ...t.doneDates } : {},
+            note: String(t.note || ""),
+            createdAt: Number(t.createdAt) || Date.now(),
+          }))
+        : [];
       return {
         coins: Number.isFinite(parsed.coins) ? Math.max(0, Math.round(parsed.coins)) : 0,
         tasksByDate: cleanMap,
+        dailyTasks: cleanDaily,
       };
     } catch {
       return createEmptyData();
@@ -267,6 +319,7 @@
     taskTitleInput: document.getElementById("taskTitleInput"),
     taskCategoryInput: document.getElementById("taskCategoryInput"),
     taskNoteInput: document.getElementById("taskNoteInput"),
+    taskRepeatDailyInput: document.getElementById("taskRepeatDailyInput"),
     deleteTaskInModalBtn: document.getElementById("deleteTaskInModalBtn"),
     closeTaskDialogBtn: document.getElementById("closeTaskDialogBtn"),
     cancelTaskBtn: document.getElementById("cancelTaskBtn"),
@@ -412,6 +465,13 @@
     catBadge.textContent = catInfo.label;
     meta.appendChild(catBadge);
 
+    if (task.repeatDaily) {
+      const repBadge = document.createElement("span");
+      repBadge.className = "repeat-badge";
+      repBadge.textContent = "↻ Hàng ngày";
+      meta.appendChild(repBadge);
+    }
+
     if (task.note) {
       const noteEl = document.createElement("span");
       noteEl.className = "task-note";
@@ -430,7 +490,7 @@
     delBtn.setAttribute("aria-label", `Xóa "${task.title}"`);
     delBtn.textContent = "✕";
     delBtn.addEventListener("click", () => {
-      state.data.tasksByDate[iso] = getTasksForDate(state.data, iso).filter((t) => t.id !== task.id);
+      deleteTask(state.data, iso, task.id);
       saveData();
       render();
       showToast("Đã xóa việc");
@@ -495,6 +555,7 @@
       els.taskTitleInput.value = task.title;
       els.taskCategoryInput.value = task.category;
       els.taskNoteInput.value = task.note || "";
+      els.taskRepeatDailyInput.checked = Boolean(task.repeatDaily);
       const radio = els.taskForm.querySelector(`input[name="priority"][value="${task.priority}"]`);
       if (radio) radio.checked = true;
       els.deleteTaskInModalBtn.hidden = false;
@@ -504,6 +565,7 @@
       els.taskTitleInput.value = "";
       els.taskCategoryInput.value = state.category === "all" ? "work" : state.category;
       els.taskNoteInput.value = "";
+      els.taskRepeatDailyInput.checked = false;
       const radio = els.taskForm.querySelector('input[name="priority"][value="medium"]');
       if (radio) radio.checked = true;
       els.deleteTaskInModalBtn.hidden = true;
@@ -555,26 +617,63 @@
     const title = els.taskTitleInput.value.trim();
     if (!title) return;
     const iso = selectedIso();
+    if (!Array.isArray(state.data.dailyTasks)) state.data.dailyTasks = [];
     const bucket = ensureDateBucket(iso);
     const id = els.taskIdInput.value;
     const category = els.taskCategoryInput.value;
     const priority = els.taskForm.querySelector('input[name="priority"]:checked')?.value || "medium";
     const reward = getReward(priority);
     const note = els.taskNoteInput.value.trim();
+    const repeatDaily = els.taskRepeatDailyInput.checked;
 
     if (id) {
-      const existing = bucket.find((t) => t.id === id);
-      if (existing) {
-        if (existing.done && existing.reward !== reward) {
-          state.data.coins = Math.max(0, state.data.coins - existing.reward + reward);
-        }
-        existing.title = title;
-        existing.category = category;
-        existing.priority = priority;
-        existing.reward = reward;
-        existing.note = note;
+      const existingDaily = state.data.dailyTasks.find((t) => t.id === id);
+      const existingNormal = bucket.find((t) => t.id === id);
+
+      if (existingDaily && repeatDaily) {
+        existingDaily.title = title;
+        existingDaily.category = category;
+        existingDaily.priority = priority;
+        existingDaily.reward = reward;
+        existingDaily.note = note;
+      } else if (existingDaily && !repeatDaily) {
+        const wasDone = Boolean(existingDaily.doneDates && existingDaily.doneDates[iso]);
+        state.data.dailyTasks = state.data.dailyTasks.filter((t) => t.id !== id);
+        bucket.unshift({ id, title, category, priority, reward, done: wasDone, note, createdAt: existingDaily.createdAt });
+      } else if (existingNormal && repeatDaily) {
+        state.data.tasksByDate[iso] = bucket.filter((t) => t.id !== id);
+        state.data.dailyTasks.unshift({
+          id,
+          title,
+          category,
+          priority,
+          reward,
+          startDate: iso,
+          doneDates: existingNormal.done ? { [iso]: true } : {},
+          note,
+          createdAt: existingNormal.createdAt,
+        });
+      } else if (existingNormal) {
+        existingNormal.title = title;
+        existingNormal.category = category;
+        existingNormal.priority = priority;
+        existingNormal.reward = reward;
+        existingNormal.note = note;
       }
       showToast("Đã cập nhật việc");
+    } else if (repeatDaily) {
+      state.data.dailyTasks.unshift({
+        id: `dt-${Date.now()}`,
+        title,
+        category,
+        priority,
+        reward,
+        startDate: iso,
+        doneDates: {},
+        note,
+        createdAt: Date.now(),
+      });
+      showToast("Đã thêm việc lặp hàng ngày");
     } else {
       bucket.unshift({
         id: `t-${Date.now()}`,
@@ -598,7 +697,7 @@
     const id = els.taskIdInput.value;
     if (!id) return;
     const iso = selectedIso();
-    state.data.tasksByDate[iso] = getTasksForDate(state.data, iso).filter((t) => t.id !== id);
+    deleteTask(state.data, iso, id);
     saveData();
     els.taskDialog.close();
     render();
