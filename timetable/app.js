@@ -57,16 +57,16 @@
     return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
   }
 
-  function snapMinutes(min, step = 15) {
+  function snapMinutes(min, step = 5) {
     return Math.round(min / step) * step;
   }
 
   function computeDraggedSlot(origStartMin, origEndMin, deltaY, hourHeight = HOUR_HEIGHT) {
-    const duration = Math.max(15, origEndMin - origStartMin);
+    const duration = Math.max(5, origEndMin - origStartMin);
     const rawDeltaMin = (deltaY / hourHeight) * 60;
     const minStart = START_HOUR * 60;
     const maxStart = END_HOUR * 60 - duration;
-    const nextStart = Math.max(minStart, Math.min(maxStart, snapMinutes(origStartMin + rawDeltaMin, 15)));
+    const nextStart = Math.max(minStart, Math.min(maxStart, snapMinutes(origStartMin + rawDeltaMin, 5)));
     return {
       startMin: nextStart,
       endMin: nextStart + duration,
@@ -77,9 +77,9 @@
 
   function computeResizedEnd(startMin, origEndMin, deltaY, hourHeight = HOUR_HEIGHT) {
     const rawDeltaMin = (deltaY / hourHeight) * 60;
-    const minEnd = startMin + 30;
+    const minEnd = startMin + 15;
     const maxEnd = END_HOUR * 60;
-    const nextEnd = Math.max(minEnd, Math.min(maxEnd, snapMinutes(origEndMin + rawDeltaMin, 15)));
+    const nextEnd = Math.max(minEnd, Math.min(maxEnd, snapMinutes(origEndMin + rawDeltaMin, 5)));
     return {
       endMin: nextEnd,
       end: formatMinutes(nextEnd),
