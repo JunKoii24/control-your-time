@@ -282,12 +282,23 @@
   const todayDate = new Date();
   const todayIso = toISODate(todayDate);
 
+  function createBuiltinData() {
+    const src = Array.isArray(window.CYT_BUILTIN_SCHEDULE) ? window.CYT_BUILTIN_SCHEDULE : [];
+    return {
+      events: src.map((ev) => ({ ...ev })),
+      clearedByUser: false,
+    };
+  }
+
   function loadData() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return createEmptyData();
+      if (!raw) return createBuiltinData();
       const parsed = JSON.parse(raw);
-      if (!parsed || !Array.isArray(parsed.events)) return createEmptyData();
+      if (!parsed || !Array.isArray(parsed.events)) return createBuiltinData();
+      if (parsed.events.length === 0 && !parsed.clearedByUser) {
+        return createBuiltinData();
+      }
       return {
         events: parsed.events.map((ev) => ({
           id: String(ev.id),
@@ -300,9 +311,10 @@
           location: String(ev.location || ""),
           repeatWeekly: Boolean(ev.repeatWeekly),
         })),
+        clearedByUser: Boolean(parsed.clearedByUser),
       };
     } catch {
-      return createEmptyData();
+      return createBuiltinData();
     }
   }
 
@@ -867,13 +879,26 @@
 
   els.resetDemoBtn.addEventListener("click", () => {
     if (!window.confirm("Xóa toàn bộ lịch trên thời khóa biểu?")) return;
-    state.data = createEmptyData();
+    state.data = { events: [], clearedByUser: true };
     state.selectedDate = new Date(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate());
     state.miniMonth = new Date(todayDate.getFullYear(), todayDate.getMonth(), 1);
     saveData();
     render();
     showToast("Đã xóa toàn bộ dữ liệu");
   });
+
+  const loadBuiltinBtn = document.getElementById("loadBuiltinBtn");
+  if (loadBuiltinBtn) {
+    loadBuiltinBtn.addEventListener("click", () => {
+      if (state.data.events.length > 0 && !window.confirm(`Thay thế ${state.data.events.length} lịch hiện tại bằng TKB học kỳ (49 buổi)?`)) {
+        return;
+      }
+      state.data = createBuiltinData();
+      saveData();
+      render();
+      showToast(`Đã nạp ${state.data.events.length} buổi học`);
+    });
+  }
 
   const importJsonBtn = document.getElementById("importJsonBtn");
   const exportJsonBtn = document.getElementById("exportJsonBtn");

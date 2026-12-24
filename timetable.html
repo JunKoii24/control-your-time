@@ -68,6 +68,7 @@
         </nav>
 
         <div class="sidebar-footer">
+          <button type="button" id="loadBuiltinBtn" class="ghost-link">Nạp TKB học kỳ (49 buổi)</button>
           <button type="button" id="importJsonBtn" class="ghost-link">Nhập lịch (JSON)</button>
           <button type="button" id="exportJsonBtn" class="ghost-link">Xuất lịch (JSON)</button>
           <input type="file" id="importJsonInput" accept="application/json,.json" hidden />
@@ -225,6 +226,7 @@
 
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
+    <script src="./timetable/schedule.js"></script>
     <script src="./timetable/app.js"></script>
     <script src="./pwa.js"></script>
   </body>

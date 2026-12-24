@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cyt-pwa-v6';
+const CACHE_NAME = 'cyt-pwa-v7';
 const APP_SHELL = [
   './',
   './index.html',
@@ -14,6 +14,7 @@ const APP_SHELL = [
   './expense/styles.css',
   './expense/app.js',
   './timetable/styles.css',
+  './timetable/schedule.js',
   './timetable/app.js',
 ];
 
